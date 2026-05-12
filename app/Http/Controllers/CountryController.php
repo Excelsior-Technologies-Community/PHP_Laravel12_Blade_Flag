@@ -77,7 +77,7 @@ class CountryController extends Controller
 
         return redirect()->route('countries.index')->with('success', 'Country Updated Successfully');
     }
-
+//destroy
     public function destroy($id)
     {
         $country = Country::findOrFail($id);
@@ -86,4 +86,5 @@ class CountryController extends Controller
 
         return redirect()->route('countries.index')->with('success', 'Country Deleted Successfully');
     }
+    
 }
