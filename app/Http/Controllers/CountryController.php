@@ -9,7 +9,7 @@ class CountryController extends Controller
 {
     public function index(Request $request)
     {
-        $countries = Country::latest();
+        $countries = Country::orderBy('id', 'asc');
 
         if ($request->search) {
             $countries->where('country_name', 'LIKE', '%' . $request->search . '%');
