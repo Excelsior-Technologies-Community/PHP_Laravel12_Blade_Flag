@@ -2,24 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CountryController;
-use App\Models\Country;
 
-Route::get('/', function () {
-
-    $countries = Country::where(
-                    'status',
-                    1
-                 )
-                 ->latest()
-                 ->get();
-
-    return view(
-        'welcome',
-        compact('countries')
-    );
-
-});
-
-
-
+Route::get('/', [CountryController::class, 'welcome'])->name('welcome');
 Route::resource('countries', CountryController::class);
+Route::get('/countries/search', [CountryController::class, 'search'])->name('countries.search');

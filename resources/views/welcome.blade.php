@@ -1,407 +1,106 @@
-<!DOCTYPE html>
-<html>
+@extends('layouts.app')
 
-<head>
-    <title>Laravel Blade Flags</title>
+@section('title', 'Country Flags')
 
-    <style>
-        body {
-            margin: 0;
-            font-family: 'Segoe UI', sans-serif;
-            background: linear-gradient(135deg, #0f172a, #020617);
-            color: white;
-        }
+@section('content')
+<div class="glass p-4">
+    <h1 class="text-center mb-4" style="color: #38bdf8;">🌍 Country Flags</h1>
 
-        .container {
-            max-width: 1000px;
-            margin: auto;
-            padding: 15px;
-            text-align: center;
-        }
-
-        h1 {
-            font-size: 24px;
-            color: #38bdf8;
-            margin-bottom: 15px;
-        }
-
-        .card {
-            background: rgba(30, 41, 59, 0.7);
-            padding: 25px;
-            border-radius: 12px;
-            margin-bottom: 15px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
-        }
-
-        h2 {
-            color: #22c55e;
-            margin-bottom: 10px;
-            font-size: 18px;
-        }
-
-        .flag-box {
-            display: flex;
-            justify-content: center;
-            gap: 35px;
-            flex-wrap: wrap;
-        }
-
-        .flag-item {
-            background: #1e293b;
-            padding: 15px;
-            border-radius: 10px;
-            position: relative;
-            transition: .3s;
-        }
-
-        .flag-item:hover {
-            transform: translateY(-6px);
-        }
-
-        .flag-item svg,
-        .flag-item img {
-            width: 55px;
-            height: 55px;
-        }
-
-        .flag-item img {
-            border-radius: 50%;
-            object-fit: cover;
-        }
-
-        .flag-item p {
-            font-size: 12px;
-            margin-top: 5px;
-        }
-
-        .favorite {
-            position: absolute;
-            right: 8px;
-            top: 5px;
-            cursor: pointer;
-            font-size: 22px;
-        }
-
-        .active {
-            color: gold;
-        }
-
-        select {
-            padding: 6px;
-            border-radius: 6px;
-            font-size: 18px;
-            margin-top: 5px;
-            background: #0f172a;
-            color: white;
-            border: 1px solid #38bdf8;
-            appearance: none;
-        }
-
-        .preview {
-            margin-top: 10px;
-        }
-
-        .preview img {
-            width: 90px;
-            height: 90px;
-            border-radius: 10px;
-            object-fit: cover;
-        }
-
-        .preview svg {
-            width: 90px;
-            height: 90px;
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        #searchCountry {
-            padding: 10px;
-            width: 250px;
-            border: none;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            outline: none;
-            background: white;
-        }
-    </style>
-</head>
-
-<body>
-
-    <div class="container">
-
-        <h1>🌍 Laravel Blade Flags</h1>
-
-        <!-- COUNTRY FLAGS -->
-        <div class="card">
-
-            <h2>🌍 Country Flags</h2>
-
-            <input
-                type="text"
-                id="searchCountry"
-                placeholder="🔍 Search Country...">
-
-            <div class="flag-box">
-
-                @forelse($countries as $country)
-
-                <div
-                    class="flag-item"
-                    data-name="{{ $country->country_name }}">
-
-                    <span class="favorite">☆</span>
-
-                    <img
-                        src="{{ asset('flags/'.$country->flag) }}"
-                        alt="{{ $country->country_name }}">
-
-                    <p>{{ $country->country_name }}</p>
-
-                </div>
-
-                @empty
-
-                <p>No countries found</p>
-
-                @endforelse
-
-            </div>
-
-        </div>
-
-
-
-        <!-- LANGUAGE FLAGS -->
-
-        <div class="card">
-
-            <h2>🌐 Language Flags</h2>
-
-            <div class="flag-box">
-
-                <div class="flag-item">
-
-                    <x-flag-language-en />
-
-                    <p>English</p>
-
-                </div>
-
-                <div class="flag-item">
-
-                    <x-flag-language-hi />
-
-                    <p>Hindi</p>
-
-                </div>
-
-                <div class="flag-item">
-
-                    <x-flag-language-fr />
-
-                    <p>French</p>
-
-                </div>
-
-                <div class="flag-item">
-
-                    <x-flag-language-es />
-
-                    <p>Spanish</p>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-
-        <!-- DYNAMIC SELECT -->
-
-        <div class="card">
-
-            <h2>🎯 Select Country (Live Flag)</h2>
-
-            <select id="countrySelect">
-
-                @foreach($countries as $country)
-
-                <option value="{{ $country->flag }}">
-                    {{ $country->country_name }}
-                </option>
-
-                @endforeach
-
-            </select>
-
-            <p id="countryName" style="margin-top:10px;">
-
-                {{ $countries->first()->country_name ?? 'No Country' }}
-
-            </p>
-
-
-            <div class="preview">
-
-                @foreach($countries as $country)
-
-                <div
-                    id="flag-{{$country->flag}}"
-                    class="{{$loop->first ? '' : 'hidden'}}">
-
-                    <img
-                        src="{{ asset('flags/'.$country->flag) }}"
-                        alt="">
-
-                </div>
-
-                @endforeach
-
-            </div>
-
-        </div>
-
+    <div class="glass-card mb-4">
+        <input type="text" id="searchCountry" class="search-input" placeholder="🔍 Search country...">
+        <div id="searchResults" class="mt-3" style="display: none;"></div>
     </div>
 
+    <div class="row g-3" id="countryGrid">
+        @forelse($countries as $country)
+            <div class="col-6 col-md-3 col-lg-2 country-item" data-name="{{ strtolower($country->country_name) }}">
+                <div class="glass-card text-center p-3 h-100" style="transition: all 0.3s; cursor: pointer;">
+                    <div class="position-relative">
+                        <img src="{{ asset('flags/' . $country->flag) }}" alt="{{ $country->country_name }}"
+                             class="img-fluid rounded-circle" style="width: 80px; height: 80px; object-fit: cover; border: 2px solid rgba(255,255,255,0.1);">
+                        <span class="favorite position-absolute top-0 end-0" style="cursor: pointer; font-size: 22px; text-shadow: 0 2px 8px rgba(0,0,0,0.5);">☆</span>
+                    </div>
+                    <p class="mt-2 mb-0 small fw-bold">{{ $country->country_name }}</p>
+                    <small class="text-muted">{{ $country->country_code }}</small>
+                </div>
+            </div>
+        @empty
+            <div class="col-12 text-center py-5">
+                <p class="text-muted">No countries found</p>
+            </div>
+        @endforelse
+    </div>
+</div>
 
-
+@push('scripts')
 <script>
+    const searchInput = document.getElementById('searchCountry');
+    const countryGrid = document.getElementById('countryGrid');
+    const searchResults = document.getElementById('searchResults');
+    let searchTimeout;
 
-const select=document.getElementById('countrySelect');
+    searchInput.addEventListener('input', function() {
+        let value = this.value.trim().toLowerCase();
+        clearTimeout(searchTimeout);
 
-const countryName=document.getElementById('countryName');
+        if (value.length < 1) {
+            document.querySelectorAll('.country-item').forEach(item => item.style.display = '');
+            searchResults.style.display = 'none';
+            return;
+        }
 
-if(select){
+        searchTimeout = setTimeout(() => {
+            fetch('{{ route("countries.search") }}?query=' + encodeURIComponent(value))
+                .then(response => response.json())
+                .then(data => {
+                    if (data.length === 0) {
+                        searchResults.innerHTML = '<div class="text-center text-muted py-3">No countries found</div>';
+                        searchResults.style.display = 'block';
+                        return;
+                    }
 
-select.addEventListener('change',function(){
+                    let html = '<div class="row g-2">';
+                    data.forEach(country => {
+                        html += `
+                            <div class="col-6 col-md-4 col-lg-3">
+                                <div class="glass-card text-center p-2">
+                                    <img src="{{ asset('flags/') }}/${country.flag}" alt="${country.country_name}"
+                                         class="img-fluid rounded-circle" style="width: 60px; height: 60px; object-fit: cover;">
+                                    <p class="mt-1 mb-0 small">${country.country_name}</p>
+                                    <small class="text-muted">${country.country_code}</small>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                    searchResults.innerHTML = html;
+                    searchResults.style.display = 'block';
+                })
+                .catch(() => {});
+        }, 300);
+    });
 
-let value=this.value;
+    document.querySelectorAll('.favorite').forEach((star, index) => {
+        let favorites = JSON.parse(localStorage.getItem('country_favorites') || '[]');
+        if (favorites.includes(index)) {
+            star.innerHTML = '★';
+            star.style.color = 'gold';
+        }
 
-let text=this.options[this.selectedIndex].text;
-
-countryName.innerText=text;
-
-document.querySelectorAll('.preview div')
-.forEach(el=>{
-
-el.classList.add('hidden');
-
-});
-
-document.getElementById(
-'flag-'+value
-)
-.classList.remove('hidden');
-
-});
-
-}
-
-
-
-
-const search=
-document.getElementById(
-'searchCountry'
-);
-
-search.addEventListener(
-'keyup',
-()=>{
-
-let value=
-search.value.toLowerCase();
-
-document
-.querySelectorAll('.flag-item[data-name]')
-.forEach(item=>{
-
-let country=
-item.dataset.name
-.toLowerCase();
-
-item.style.display=
-country.includes(value)
-?'block'
-:'none';
-
-});
-
-});
-
-
-
-
-document
-.querySelectorAll('.favorite')
-.forEach((star,index)=>{
-
-let favorites=
-JSON.parse(
-localStorage.getItem(
-'favorites'
-)
-)||[];
-
-
-if(
-favorites.includes(index)
-){
-
-star.innerHTML='★';
-
-star.classList.add(
-'active'
-);
-
-}
-
-
-star.onclick=function(){
-
-this.classList.toggle(
-'active'
-);
-
-if(
-this.classList.contains(
-'active'
-)
-){
-
-this.innerHTML='★';
-
-favorites.push(index);
-
-}else{
-
-this.innerHTML='☆';
-
-favorites=
-favorites.filter(
-x=>x!=index
-);
-
-}
-
-localStorage.setItem(
-'favorites',
-JSON.stringify(
-favorites
-)
-
-);
-
-}
-
-});
-
+        star.onclick = function() {
+            this.classList.toggle('active');
+            if (this.innerHTML === '★') {
+                this.innerHTML = '☆';
+                this.style.color = '';
+                favorites = favorites.filter(x => x != index);
+            } else {
+                this.innerHTML = '★';
+                this.style.color = 'gold';
+                favorites.push(index);
+            }
+            localStorage.setItem('country_favorites', JSON.stringify(favorites));
+        };
+    });
 </script>
-
-</body>
-</html>
+@endpush
+@endsection

@@ -1,83 +1,94 @@
 @extends('layouts.app')
 
+@section('title', 'Country List')
+
 @section('content')
-
-<div class="container mt-4">
-<!-- add country -->
-    <div class="d-flex justify-content-between mb-3">
-        <h2>Country List</h2>
-
-        <a href="{{ route('countries.create') }}" class="btn btn-primary">
-            Add Country
+<div class="glass p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0" style="color: #38bdf8;">🌍 Country List</h2>
+        <a href="{{ route('countries.create') }}" class="btn btn-primary" style="background: #6366f1; border: none; border-radius: 12px; padding: 10px 24px;">
+            + Add Country
         </a>
     </div>
 
-    <form method="GET" class="mb-3">
-        <input type="text" name="search" class="form-control" placeholder="Search Country">
-    </form>
+    <div class="glass-card mb-4">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-6">
+                <input type="text" id="liveSearch" class="search-input" placeholder="🔍 Live search countries..." value="{{ request('search') }}">
+            </div>
+            <div class="col-md-6 text-end">
+                <span id="resultCount" class="text-muted">Total: {{ $countries->total() }}</span>
+            </div>
+        </div>
+    </div>
 
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Flag</th>
-                <th>Country</th>
-                <th>Code</th>
-                <th>Status</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            @forelse($countries as $country)
-            <tr>
-                <td>{{ $country->id }}</td>
-
-                <td>
-                    @if($country->flag)
-                        <img src="{{ asset('flags/'.$country->flag) }}" width="70">
-                    @endif
-                </td>
-
-                <td>{{ $country->country_name }}</td>
-                <td>{{ $country->country_code }}</td>
-
-                <td>
-                    @if($country->status == 1)
-                        Active
-                    @else
-                        Inactive
-                    @endif
-                </td>
-
-                <td>
-                    <a href="{{ route('countries.edit', $country->id) }}" class="btn btn-warning btn-sm">
-                        Edit
-                    </a>
-
-                    <form action="{{ route('countries.destroy', $country->id) }}" method="POST" class="d-inline">
-                        @csrf
-                        @method('DELETE')
-
-                        <button type="submit" class="btn btn-danger btn-sm">
-                            Delete
-                        </button>
-                    </form>
-                </td>
-            </tr>
-
-            @empty
-            <tr>
-                <td colspan="6" class="text-center">
-                    No Countries Found
-                </td>
-            </tr>
-            @endforelse
-        </tbody>
-    </table>
-
-    {{ $countries->links() }}
-
+    <div id="tableContainer">
+        @include('countries.partials.table', ['countries' => $countries])
+    </div>
 </div>
 
+@push('scripts')
+<script>
+    let searchTimeout;
+
+    $('#liveSearch').on('input', function() {
+        let value = $(this).val();
+        clearTimeout(searchTimeout);
+
+        searchTimeout = setTimeout(() => {
+            $.ajax({
+                url: '{{ route("countries.index") }}',
+                type: 'GET',
+                data: { search: value, ajax: 1 },
+                success: function(response) {
+                    $('#tableContainer').html(response.html);
+                    $('#resultCount').text('Total: ' + response.total);
+                    $('html, body').animate({ scrollTop: 0 }, 300);
+                },
+                error: function() {
+                    showToast('❌ Error loading results', 'error');
+                }
+            });
+        }, 300);
+    });
+
+    $(document).on('click', '.pagination a', function(e) {
+        e.preventDefault();
+        let url = $(this).attr('href');
+        let search = $('#liveSearch').val();
+
+        $.ajax({
+            url: url,
+            type: 'GET',
+            data: { search: search, ajax: 1 },
+            success: function(response) {
+                $('#tableContainer').html(response.html);
+                $('#resultCount').text('Total: ' + response.total);
+                $('html, body').animate({ scrollTop: 0 }, 300);
+            }
+        });
+    });
+
+    function deleteCountry(id, name) {
+        if (!confirm('Delete country: ' + name + '?')) return;
+
+        $.ajax({
+            url: '/countries/' + id,
+            type: 'DELETE',
+            data: {
+                _token: '{{ csrf_token() }}'
+            },
+            success: function(response) {
+                if (response.success) {
+                    showToast(response.message, 'success');
+                    $('#liveSearch').trigger('input');
+                }
+            },
+            error: function() {
+                showToast('❌ Error deleting country', 'error');
+            }
+        });
+    }
+</script>
+@endpush
 @endsection
