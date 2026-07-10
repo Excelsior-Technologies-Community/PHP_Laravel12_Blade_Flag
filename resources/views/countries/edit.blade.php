@@ -1,102 +1,116 @@
 @extends('layouts.app')
 
+@section('title', 'Edit Country')
+
 @section('content')
+<div class="glass p-4" style="max-width: 700px; margin: auto;">
+    <h2 class="mb-4" style="color: #38bdf8;">✏️ Edit Country</h2>
 
-<div class="container mt-4">
+    <form id="countryForm" enctype="multipart/form-data">
+        @csrf
+        @method('PUT')
 
-    <div class="card">
-        <div class="card-header">
-            <h3>Edit Country</h3>
-        </div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Country Name</label>
+                <input type="text" name="country_name" class="form-control" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: inherit; border-radius: 12px; padding: 12px;" value="{{ $country->country_name }}" required>
+            </div>
 
-        <div class="card-body">
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Country Code</label>
+                <input type="text" name="country_code" class="form-control" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: inherit; border-radius: 12px; padding: 12px;" value="{{ $country->country_code }}" required>
+            </div>
 
-            @if ($errors->any())
-                <div class="alert alert-danger">
-                    <ul class="mb-0">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            <form action="{{ route('countries.update', $country->id) }}"
-                  method="POST"
-                  enctype="multipart/form-data">
-
-                @csrf
-                @method('PUT')
-
-                <div class="mb-3">
-                    <label class="form-label">Country Name</label>
-
-                    <input type="text"
-                           name="country_name"
-                           class="form-control"
-                           value="{{ $country->country_name }}">
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Country Code</label>
-
-                    <input type="text"
-                           name="country_code"
-                           class="form-control"
-                           value="{{ $country->country_code }}">
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Old Flag</label>
-                    <br>
-
+            <div class="col-12">
+                <label class="form-label fw-bold">Current Flag</label>
+                <div class="mb-2">
                     @if($country->flag)
-                        <img src="{{ asset('flags/'.$country->flag) }}"
-                             width="100"
-                             class="mb-2">
+                        <img src="{{ asset('flags/' . $country->flag) }}" alt="{{ $country->country_name }}"
+                             style="width: 80px; height: 80px; border-radius: 12px; object-fit: cover; border: 2px solid rgba(255,255,255,0.1);">
                     @endif
                 </div>
+            </div>
 
-                <div class="mb-3">
-                    <label class="form-label">New Flag</label>
+            <div class="col-12">
+                <label class="form-label fw-bold">New Flag (Optional)</label>
+                <input type="file" name="flag" id="flagInput" class="form-control" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: inherit; border-radius: 12px; padding: 12px;" accept="image/*">
+            </div>
 
-                    <input type="file"
-                           name="flag"
-                           class="form-control">
+            <div class="col-12">
+                <div id="livePreview" class="live-preview-box">
+                    <p class="text-muted small">🖼️ Live Preview</p>
+                    <img id="previewImage" class="preview-image" src="#" alt="Flag Preview">
                 </div>
+            </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Status</label>
+            <div class="col-12">
+                <label class="form-label fw-bold">Status</label>
+                <select name="status" class="form-control" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: inherit; border-radius: 12px; padding: 12px;">
+                    <option value="1" {{ $country->status ? 'selected' : '' }}>Active</option>
+                    <option value="0" {{ !$country->status ? 'selected' : '' }}>Inactive</option>
+                </select>
+            </div>
 
-                    <select name="status" class="form-control">
-
-                        <option value="1"
-                            {{ $country->status == 1 ? 'selected' : '' }}>
-                            Active
-                        </option>
-
-                        <option value="0"
-                            {{ $country->status == 0 ? 'selected' : '' }}>
-                            Inactive
-                        </option>
-
-                    </select>
-                </div>
-
-                <button type="submit" class="btn btn-primary">
-                    Update Country
+            <div class="col-12 d-flex gap-3 mt-3">
+                <button type="submit" class="btn btn-primary" style="background: #6366f1; border: none; border-radius: 12px; padding: 12px 30px; flex: 1;">
+                    💾 Update Country
                 </button>
-
-                <a href="{{ route('countries.index') }}"
-                   class="btn btn-secondary">
+                <a href="{{ route('countries.index') }}" class="btn btn-secondary" style="border-radius: 12px; padding: 12px 30px;">
                     Back
                 </a>
-
-            </form>
-
+            </div>
         </div>
-    </div>
-
+    </form>
 </div>
 
+@push('scripts')
+<script>
+    document.getElementById('flagInput').addEventListener('change', function() {
+        const file = this.files[0];
+        const previewBox = document.getElementById('livePreview');
+        const previewImage = document.getElementById('previewImage');
+
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImage.src = e.target.result;
+                previewBox.classList.add('show');
+            };
+            reader.readAsDataURL(file);
+        } else {
+            previewBox.classList.remove('show');
+        }
+    });
+
+    $('#countryForm').on('submit', function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        const id = {{ $country->id }};
+
+        $.ajax({
+            url: '/countries/' + id,
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                if (response.success) {
+                    showToast(response.message, 'success');
+                    setTimeout(() => {
+                        window.location.href = '{{ route("countries.index") }}';
+                    }, 1500);
+                }
+            },
+            error: function(xhr) {
+                let errors = xhr.responseJSON?.errors || {};
+                let msg = 'Validation errors:\n';
+                Object.values(errors).forEach(err => {
+                    msg += '• ' + err[0] + '\n';
+                });
+                showToast(msg, 'error');
+            }
+        });
+    });
+</script>
+@endpush
 @endsection
